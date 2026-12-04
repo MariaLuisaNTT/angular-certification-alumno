@@ -6,47 +6,116 @@
       Completa un CRUD en memoria con listado, alta, edición, eliminación, validación y pruebas. Prima una
       solución pequeña, clara y defendible.
     </p>
-    <div class="notice notice--warning">
+        <div class="notice notice--warning">
       El código actual es solo un punto de partida compilable. Puedes cambiar la estructura, crear
       componentes o sustituir el store si justificas la decisión. Consulta el enunciado completo en
       <code>docs/05_EJERCICIO_CASA.md</code>.
     </div>
   </header>
 
-  <div class="grid grid--2">
-    <article class="card">
-      <span class="eyebrow">Estado inicial</span>
+  <!-- EJERCICIO -->
+  <div class="users-layout">
+    <article class="card card--subtle user-form-card">
+      <h2>{{ isEditing() ? 'Editar usuario' : 'Añadir usuario' }}</h2>
+      <form class="user-form" [formGroup]="form" (ngSubmit)="submit()">
+        <label class="field">
+          <span>Nombre</span>
+          <!-- "formControlName" vincula este input al control "name" del FormGroup -->
+          <input type="text" formControlName="name" placeholder="Nombre completo" />
+          @if (form.controls.name.invalid && form.controls.name.touched) {
+            <!-- "role="alert"" anuncia el mensaje a lectores de pantalla sin que el usuario tenga que navegar hasta él -->
+            <span class="error" role="alert">
+              <!-- "hasError('required'/'minlength')" distingue qué validador ha fallado para mostrar un mensaje específico -->
+              @if (form.controls.name.hasError('required')) {
+                El nombre es obligatorio.
+              } @else if (form.controls.name.hasError('minlength')) {
+                El nombre debe tener al menos 3 caracteres.
+              }
+            </span>
+          }
+        </label>
+
+        <label class="field">
+          <span>Email</span>
+          <input type="email" formControlName="email" placeholder="correo@dominio.com" />
+          @if (form.controls.email.invalid && form.controls.email.touched) {
+            <span class="error" role="alert">
+              @if (form.controls.email.hasError('required')) {
+                El email es obligatorio.
+              } @else if (form.controls.email.hasError('email')) {
+                El email no tiene un formato válido.
+              } @else if (form.controls.email.hasError('emailTaken')) {
+                Ya existe un usuario con ese email.
+              }
+            </span>
+          }
+        </label>
+
+        <label class="field">
+          <span>Rol</span>
+          <select formControlName="role">
+            <!-- Opción deshabilitada fuerza a "Validators.required" a fallar hasta que el usuario elija rol -->
+            <option value="" disabled>Selecciona un rol</option>
+            @for (role of roles; track role) {
+              <option [value]="role">{{ role }}</option>
+            }
+          </select>
+          @if (form.controls.role.invalid && form.controls.role.touched) {
+            <span class="error" role="alert">El rol es obligatorio.</span>
+          }
+        </label>
+
+        <div class="form-actions">
+          <button type="submit" class="button">
+            {{ isEditing() ? 'Guardar cambios' : 'Añadir usuario' }}
+          </button>
+          @if (isEditing()) {
+            <button type="button" class="button button--secondary" (click)="cancelEdit()">Cancelar</button>
+          }
+        </div>
+      </form>
+    </article>
+
+    <article class="card user-list-card">
       <div class="list-heading">
         <h2>Usuarios</h2>
+        <!-- "total()"  -->
         <span class="pill">{{ total() }} registros</span>
       </div>
 
-      <ul class="starter-list">
+      <ul class="user-list">
+        <!-- "track user.id" en vez de index evita que Angular recree el DOM de filas que no han cambiado -->
         @for (user of users(); track user.id) {
-          <li>
-            <div>
-              <strong>{{ user.name }}</strong>
-              <span>{{ user.email }}</span>
+          <li class="user-list-item">
+            <div class="user-identity">
+              <strong class="user-name">{{ user.name }}</strong>
+              <span class="user-email">{{ user.email }}</span>
             </div>
-            <span class="pill">{{ user.role }}</span>
+            <span class="pill user-role">
+              <span class="sr-only">Rol:</span>
+              {{ user.role }}
+            </span>
+            <div class="user-actions">
+              <button
+                type="button"
+                class="button button--secondary button--small"
+                (click)="startEdit(user.id)"
+              >
+                Editar
+              </button>
+              <button
+                type="button"
+                class="button button--danger button--small"
+                (click)="remove(user.id)"
+              >
+                Eliminar
+              </button>
+            </div>
           </li>
+        } @empty {
+          <li class="user-list-item user-list-item--empty">No hay usuarios todavía.</li>
         }
       </ul>
-    </article>
-
-    <article class="card card--subtle">
-      <span class="eyebrow">Tu implementación</span>
-      <h2>Requisitos mínimos</h2>
-      <ol class="checklist">
-        <li>Mostrar usuarios e identificar cada fila de forma estable.</li>
-        <li>Añadir usuarios mediante un formulario validado.</li>
-        <li>Editar y reflejar cambios en el listado.</li>
-        <li>Eliminar con una interacción comprensible.</li>
-        <li>Añadir al menos una prueba unitaria relevante.</li>
-      </ol>
-      <p class="muted">
-        No se exige backend, librería visual, gestión global compleja ni una arquitectura sobredimensionada.
-      </p>
     </article>
   </div>
 </section>
